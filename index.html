@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cuaderno Digital Completo</title>
+
+<!-- Manifest y otros meta -->
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#2c2c2c" />
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0; padding: 0; background: #eee;
+  }
+  header {
+    background: #2c2c2c;
+    color: white;
+    padding: 12px;
+    text-align: center;
+  }
+  #folderSelector {
+    margin: 10px auto;
+    text-align: center;
+    background: #ddd;
+    padding: 6px 10px;
+  }
+  #folderSelector select, #folderSelector button {
+    margin-left: 8px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid #888;
+    cursor: pointer;
+  }
+  #folderSelector button {
+    background: #4CAF50;
+    color: white;
+    border: none;
+  }
+  #symbolCategories {
+    margin: 10px auto;
+    text-align: center;
+    background: #ddd;
+    padding: 6px 0;
+  }
+  #symbolCategories button {
+    margin: 0 6px;
+    padding: 6px 14px;
+    border: none;
+    background: #bbb;
+    color: #222;
+    font-weight: bold;
+    border-radius: 6px;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.2s;
+  }
+  #symbolCategories button.active, #symbolCategories button:hover {
+    background: #2c2c2c;
+    color: white;
+  }
+  #symbolsBar {
+    overflow-x: auto;
+    white-space: nowrap;
+    background: #ccc;
+    padding: 5px 10px;
+  }
+  #symbolsBar button {
+    font-size: 18px;
+    padding: 4px 8px;
+    background: white;
+    border: 1px solid #888;
+    border-radius: 6px;
+    cursor: pointer;
+    user-select: none;
+    margin-right: 4px;
+    transition: background-color 0.2s;
+  }
+  #symbolsBar button:hover {
+    background-color: #ddd;
+  }
+  #pageTabs {
+    display: flex;
+    overflow-x: auto;
+    background: #ddd;
+    padding: 5px;
+    border-bottom: 1px solid #aaa;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .tab {
+    padding: 8px 15px;
+    margin-right: 5px;
+    background: #bbb;
+    border-radius: 6px 6px 0 0;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .tab.active {
+    background: #2c2c2c;
+    color: white;
+    font-weight: bold;
+  }
+  .tab .close-btn {
+    margin-left: 8px;
+    background: #ff4c4c;
+    border: none;
+    color: white;
+    font-weight: bold;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    line-height: 16px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  #addPageBtn {
+    padding: 8px 15px;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+  #fontSelect, #colorPicker, #fontSizeSelect {
+    margin-left: 10px;
+    padding: 5px;
+    border-radius: 6px;
+    border: 1px solid #888;
+  }
+  #editor {
+    background: white;
+    width: 90%;
+    max-width: 900px;
+    min-height: 400px;
+    margin: 15px auto 30px;
+    padding: 15px;
+    border-radius: 6px;
+    outline: none;
+    overflow-y: auto;
+    font-family: Arial, sans-serif;
+    color: black;
+    position: relative;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+  button.insertImageBtn, button.insertDialogBtn, button.checkGrammarBtn, button.savePdfBtn {
+    display: inline-block;
+    margin: 10px 5px 10px 0;
+    padding: 10px 15px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 6px;
+    border: none;
+    background: #4CAF50;
+    color: white;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+  /* Burbuja diálogo */
+  .dialog-bubble {
+    position: relative;
+    display: inline-block;
+    padding: 10px 15px;
+    margin: 5px;
+    border-radius: 20px;
+    background: #dceefc;
+    max-width: 60%;
+    font-size: 1em;
+    font-family: Arial, sans-serif;
+    color: #000;
+    box-shadow: 1px 1px 4px rgba(0,0,0,0.2);
+    user-select: text;
+  }
+  .dialog-bubble::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 20px;
+    width: 0;
+    height: 0;
+    border: 15px solid transparent;
+    border-top-color: #dceefc;
+    border-bottom: 0;
+    border-left: 0;
+    margin-left: -7px;
+    margin-bottom: -15px;
+  }
+  /* Otra forma de diálogo */
+  .dialog-oval {
+    border-radius: 50px 10px 50px 10px;
+    background: #ffd966;
+    color: #333;
+  }
+</style>
+</head>
+<body>
+
+<header>📘 Cuaderno Digital</header>
+
+<!-- Selector de carpeta -->
+<div id="folderSelector" title="Selecciona carpeta">
+  Carpeta:
+  <select id="folderSelect"></select>
+  <button id="newFolderBtn" title="Nueva Carpeta">+ Nueva Carpeta</button>
+</div>
+
+<!-- Selector de categorías de símbolos -->
+<div id="symbolCategories" title="Selecciona categoría de símbolos">
+  <button data-cat="figuras" class="active">Figuras</button>
+  <button data-cat="flechas">Flechas</button>
+  <button data-cat="matematicas">Matemáticas</button>
+  <button data-cat="emojis">Emojis</button>
+  <button data-cat="infinitos">Símbolos</button>
+</div>
+
+<!-- Barra de símbolos -->
+<div id="symbolsBar" title="Haz clic para insertar símbolo"></div>
+
+<!-- Barra de páginas y controles -->
+<div id="pageTabs">
+  <button id="addPageBtn" title="Agregar página">+ Nueva Página</button>
+  <select id="fontSelect" title="Cambiar fuente">
+    <option value="Arial, sans-serif">Arial</option>
+    <option value="'Courier New', monospace">Courier New</option>
+    <option value="'Times New Roman', serif">Times New Roman</option>
+    <option value="Georgia, serif">Georgia</option>
+    <option value="Verdana, sans-serif">Verdana</option>
+  </select>
+  <select id="fontSizeSelect" title="Cambiar tamaño de fuente">
+    <option value="12px">12</option>
+    <option value="14px" selected>14</option>
+    <option value="16px">16</option>
+    <option value="18px">18</option>
+    <option value="20px">20</option>
+    <option value="24px">24</option>
+    <option value="28px">28</option>
+    <option value="32px">32</option>
+  </select>
+  <input type="color" id="colorPicker" title="Cambiar color de texto" value="#000000" />
+  <button class="insertDialogBtn" title="Insertar diálogo en burbuja">💬 Insertar Diálogo</button>
+  <button class="checkGrammarBtn" title="Corregir gramática">✔️ Corregir Gramática</button>
+  <button class="savePdfBtn" title="Guardar como PDF">📄 Guardar PDF</button>
+</div>
+
+<!-- Editor -->
+<div id="editor" contenteditable="true" spellcheck="true" placeholder="Escribe aquí tus apuntes..."></div>
+
+<!-- Insertar imagen -->
+<button class="insertImageBtn" onclick="selectImage()">📷 Insertar imagen</button>
+<input type="file" id="imgInput" accept="image/*" style="display:none" />
+
+<!-- Librerías para PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<script>
+const editor = document.getElementById('editor');
+const imgInput = document.getElementById('imgInput');
+const folderSelect = document.getElementById('folderSelect');
+const newFolderBtn = document.getElementById('newFolderBtn');
+const pageTabs = document.getElementById('pageTabs');
+const addPageBtn = document.getElementById('addPageBtn');
+const fontSelect = document.getElementById('fontSelect');
+const fontSizeSelect = document.getElementById('fontSizeSelect');
+const colorPicker = document.getElementById('colorPicker');
+const symbolCategories = document.getElementById('symbolCategories');
+const symbolsBar = document.getElementById('symbolsBar');
+const insertDialogBtn = document.querySelector('.insertDialogBtn');
+const checkGrammarBtn = document.querySelector('.checkGrammarBtn');
+const savePdfBtn = document.querySelector('.savePdfBtn');
+
+let pages = {};
+let currentFolder = null;
+let currentPageId = null;
+
+const symbolsByCategory = {
+  figuras: [
+    "✓", "★", "●", "■", "▲", "♥", "∞", "☀", "☁", "☂", "☃", "✿", "✈", "✉", "☕", "⚡", "♠", "♣", "♦",
+    "◉", "⬤", "⬛", "⬜", "⬆️", "⬇️", "⬅️", "➡️", "⬰", "⬱", "⬲", "⬳", "⬴", "⬵", "⬶", "⬷", "⬸", "⬹"
+  ],
+  flechas: [
+    "←", "↑", "→", "↓", "↔", "↕", "⇐", "⇑", "⇒", "⇓", "⇔", "⇕", "⬆", "⬇", "⬅", "➡", "↩", "↪",
+    "↺", "↻", "⇤", "⇥", "⇦", "⇧", "⇨", "⇩", "↞", "↟", "↠", "↡", "↢", "↣"
+  ],
+  matematicas: [
+    "+", "−", "×", "÷", "=", "≠", "≈", "<", ">", "≤", "≥", "±", "√", "∑", "∏", "∫", "∂", "∞", "∇", "∝",
+    "∈", "∉", "∅", "∪", "∩", "⊂", "⊃", "⊆", "⊇", "∀", "∃", "∧", "∨", "⊕", "⊗", "ℵ"
+  ],
+  emojis: [
+    "😀", "😂", "😍", "😎", "👍", "🙏", "🔥", "💡", "🎉", "🚀", "🌟", "🌈", "🍀", "🎵", "😊", "😢", "😡", "🤔",
+    "🤖", "👻", "💩", "🤩", "🥳", "😴", "😇", "🤠", "🤡", "🥺", "🤐", "🤑", "🤕", "😷"
+  ],
+  infinitos: [
+    "∞", "∝", "∂", "∇", "∫", "∑", "∏", "≈", "≠", "±", "√", "∈", "∉", "∅", "∪", "∩",
+    "♾️", "➰", "〰️", "➿", "∽", "∼", "≃", "≅", "≆", "≇"
+  ]
+};
+
+function insertSymbol(symbol) {
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount) {
+    editor.innerHTML += symbol;
+    saveCurrentPage();
+    return;
+  }
+  const range = sel.getRangeAt(0);
+  range.deleteContents();
+  const textNode = document.createTextNode(symbol);
+  range.insertNode(textNode);
+  range.setStartAfter(textNode);
+  range.collapse(true);
+  sel.removeAllRanges();
+  sel.addRange(range);
+  saveCurrentPage();
+}
+
+function loadSymbols(category) {
+  symbolsBar.innerHTML = "";
+  symbolsByCategory[category].forEach(symbol => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = symbol;
+    btn.dataset.symbol = symbol;
+    btn.addEventListener("click", () => {
+      insertSymbol(symbol);
+      editor.focus();
+    });
+    symbolsBar.appendChild(btn);
+  });
+  symbolCategories.querySelectorAll("button").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.cat === category);
+  });
+}
+
+function loadFolders() {
+  const saved = localStorage.getItem('cuaderno_pages');
+  if (saved) {
+    pages = JSON.parse(saved);
+  } else {
+    pages = { "General": { "page-1": "" } };
+  }
+  currentFolder = Object.keys(pages)[0];
+  loadFolderOptions();
+  loadCurrentFolderPages();
+}
+
+function loadFolderOptions() {
+  folderSelect.innerHTML = '';
+  Object.keys(pages).forEach(folder => {
+    const opt = document.createElement('option');
+    opt.value = folder;
+    opt.textContent = folder;
+    folderSelect.appendChild(opt);
+  });
+  folderSelect.value = currentFolder;
+}
+
+folderSelect.addEventListener('change', (e) => {
+  saveCurrentPage();
+  currentFolder = e.target.value;
+  loadCurrentFolderPages();
+});
+
+newFolderBtn.addEventListener('click', () => {
+  const newFolder = prompt("Nombre de nueva carpeta:");
+  if (!newFolder) return;
+  if (pages[newFolder]) {
+    alert("La carpeta ya existe.");
+    return;
+  }
+  saveCurrentPage();
+  pages[newFolder] = {};
+  currentFolder = newFolder;
+  createNewPage(true);
+  loadFolderOptions();
+  renderTabs();
+});
+
+function loadCurrentFolderPages() {
+  const folderPages = pages[currentFolder];
+  if (!folderPages || Object.keys(folderPages).length === 0) {
+    createNewPage(true);
+    return;
+  }
+  currentPageId = Object.keys(folderPages)[0];
+  renderTabs();
+  loadCurrentPage();
+}
+
+function savePages() {
+  localStorage.setItem('cuaderno_pages', JSON.stringify(pages));
+}
+
+function saveCurrentPage() {
+  if (currentFolder && currentPageId) {
+    pages[currentFolder][currentPageId] = editor.innerHTML;
+    savePages();
+  }
+}
+
+function renderTabs() {
+  Array.from(pageTabs.querySelectorAll('.tab')).forEach(tab => tab.remove());
+
+  const folderPages = pages[currentFolder] || {};
+  Object.keys(folderPages).forEach(pageId => {
+    const tab = document.createElement('div');
+    tab.classList.add('tab');
+    if (pageId === currentPageId) tab.classList.add('active');
+    tab.title = 'Haz clic para cambiar a ' + pageId;
+
+    const span = document.createElement('span');
+    span.textContent = pageId;
+
+    const closeBtn = document.createElement('button');
+    closeBtn.classList.add('close-btn');
+    closeBtn.textContent = '×';
+    closeBtn.title = 'Borrar página';
+
+    closeBtn.onclick = (e) => {
+      e.stopPropagation();
+      const totalPages = Object.keys(folderPages).length;
+      if (totalPages === 1) {
+        alert('No puedes borrar la única página en esta carpeta.');
+        return;
+      }
+      if (confirm(`¿Seguro que quieres borrar ${pageId}?`)) {
+        delete pages[currentFolder][pageId];
+        if (currentPageId === pageId) {
+          currentPageId = Object.keys(pages[currentFolder])[0];
+          loadCurrentPage();
+        }
+        savePages();
+        renderTabs();
+      }
+    };
+
+    tab.appendChild(span);
+    tab.appendChild(closeBtn);
+
+    tab.onclick = () => {
+      saveCurrentPage();
+      currentPageId = pageId;
+      loadCurrentPage();
+      renderTabs();
+    };
+
+    pageTabs.insertBefore(tab, addPageBtn);
+  });
+}
+
+function loadCurrentPage() {
+  const folderPages = pages[currentFolder] || {};
+  editor.innerHTML = folderPages[currentPageId] || '';
+}
+
+function createNewPage(skipRender) {
+  saveCurrentPage();
+  if (!pages[currentFolder]) pages[currentFolder] = {};
+  const folderPages = pages[currentFolder];
+  const newId = `page-${Object.keys(folderPages).length + 1}`;
+  folderPages[newId] = '';
+  currentPageId = newId;
+  savePages();
+  if (!skipRender) {
+    renderTabs();
+    loadCurrentPage();
+  }
+}
+
+function insertImageAtCursor(imageSrc) {
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount) {
+    editor.innerHTML += `<img src="${imageSrc}" alt="Imagen" />`;
+    saveCurrentPage();
+    return;
+  }
+  const range = sel.getRangeAt(0);
+  const img = document.createElement('img');
+  img.src = imageSrc;
+  img.alt = 'Imagen';
+  range.insertNode(img);
+  // Move cursor after inserted image
+  range.setStartAfter(img);
+  range.collapse(true);
+  sel.removeAllRanges();
+  sel.addRange(range);
+  saveCurrentPage();
+}
+
+function selectImage() {
+  imgInput.click();
+}
+
+imgInput.addEventListener('change', () => {
+  const file = imgInput.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    insertImageAtCursor(e.target.result);
+  };
+  reader.readAsDataURL(file);
+  imgInput.value = "";
+});
+
+fontSelect.addEventListener('change', () => {
+  editor.style.fontFamily = fontSelect.value;
+  saveCurrentPage();
+});
+
+fontSizeSelect.addEventListener('change', () => {
+  editor.style.fontSize = fontSizeSelect.value;
+  saveCurrentPage();
+});
+
+colorPicker.addEventListener('change', () => {
+  editor.style.color = colorPicker.value;
+  saveCurrentPage();
+});
+
+symbolCategories.addEventListener('click', (e) => {
+  if (e.target.tagName === 'BUTTON') {
+    loadSymbols(e.target.dataset.cat);
+  }
+});
+
+insertDialogBtn.addEventListener('click', () => {
+  // Insertar diálogo en burbuja estilo chat
+  const dialogText = prompt("Ingrese texto para diálogo:");
+  if (!dialogText) return;
+
+  // Crear un span con clase para estilo burbuja
+  const span = document.createElement('span');
+  span.className = 'dialog-bubble';
+  span.textContent = dialogText;
+
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount) {
+    editor.appendChild(span);
+    saveCurrentPage();
+    return;
+  }
+  const range = sel.getRangeAt(0);
+  range.deleteContents();
+  range.insertNode(span);
+  // Mover cursor al final de la burbuja
+  range.setStartAfter(span);
+  range.collapse(true);
+  sel.removeAllRanges();
+  sel.addRange(range);
+
+  saveCurrentPage();
+});
+
+// CORRECCIÓN AUTOMÁTICA con LanguageTool API
+checkGrammarBtn.addEventListener('click', async () => {
+  const text = editor.textContent;
+  if (!text.trim()) {
+    alert("El editor está vacío.");
+    return;
+  }
+  checkGrammarBtn.disabled = true;
+  checkGrammarBtn.textContent = '⏳ Corrigiendo...';
+
+  try {
+    const response = await fetch('https://api.languagetool.org/v2/check', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        text: text,
+        language: 'es',
+        enabledOnly: false
+      })
+    });
+    const data = await response.json();
+
+    if (data.matches && data.matches.length > 0) {
+      let correctedText = text;
+      const corrections = data.matches
+        .map(match => ({
+          offset: match.offset,
+          length: match.length,
+          replacements: match.replacements
+        }))
+        .sort((a, b) => b.offset - a.offset);
+
+      corrections.forEach(corr => {
+        if (corr.replacements && corr.replacements.length > 0) {
+          const before = correctedText.slice(0, corr.offset);
+          const after = correctedText.slice(corr.offset + corr.length);
+          const replacement = corr.replacements[0].value;
+          correctedText = before + replacement + after;
+        }
+      });
+
+      editor.textContent = correctedText;
+      alert("Texto corregido automáticamente.");
+      saveCurrentPage();
+    } else {
+      alert("No se encontraron errores.");
+    }
+  } catch (e) {
+    alert("Error al conectar con el servicio de corrección.");
+    console.error(e);
+  } finally {
+    checkGrammarBtn.disabled = false;
+    checkGrammarBtn.textContent = '✔️ Corregir Gramática';
+  }
+});
+
+// Guardar como PDF usando jsPDF + html2canvas
+savePdfBtn.addEventListener('click', () => {
+  saveCurrentPage();
+
+  // Configuración jsPDF
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF('p', 'pt', 'a4');
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+
+  html2canvas(editor, { scale: 2 }).then(canvas => {
+    const imgData = canvas.toDataURL('image/png');
+    const imgWidth = pageWidth - 40;
+    const imgHeight = canvas.height * imgWidth / canvas.width;
+
+    let heightLeft = imgHeight;
+    let position = 20;
+
+    pdf.addImage(imgData, 'PNG', 20, position, imgWidth, imgHeight);
+    heightLeft -= pageHeight;
+
+    while (heightLeft > 0) {
+      pdf.addPage();
+      position = heightLeft - imgHeight + 20;
+      pdf.addImage(imgData, 'PNG', 20, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+    }
+
+    pdf.save(`Cuaderno_${currentFolder}_${currentPageId}.pdf`);
+  });
+});
+
+window.onload = () => {
+  loadFolders();
+  loadSymbols('figuras');
+  editor.style.fontFamily = fontSelect.value;
+  editor.style.fontSize = fontSizeSelect.value;
+  editor.style.color = colorPicker.value;
+};
+</script>
+
+</body>
+</html>
